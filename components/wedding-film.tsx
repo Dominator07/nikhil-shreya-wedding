@@ -1,0 +1,8 @@
+import Image from "next/image";
+
+export function WeddingFilm() {
+  return <section className="wedding-film" aria-label="A moving portrait of Nikhil and Shreya">
+    <div className="wedding-film-copy"><p className="eyebrow">A little glimpse of us</p><h2>With love, from<br/><em>Nikhil & Shreya</em></h2></div>
+    <div className="wedding-film-frame"><Image src="/film/nikhil-shreya-film.gif" alt="An animated portrait of Nikhil and Shreya dressed in yellow, surrounded by flowers" fill unoptimized sizes="(max-width: 700px) 100vw, 60vw" /></div>
+  </section>;
+}
