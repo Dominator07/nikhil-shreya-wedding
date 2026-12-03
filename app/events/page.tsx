@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CalendarDays, Clock3, MapPin } from "lucide-react";
+import { CountdownAndUpdates } from "@/components/countdown-and-updates";
 import { PageHeading } from "@/components/page-heading";
 import { ResortMap } from "@/components/resort-map";
 
@@ -15,6 +16,7 @@ const events = [
 export default function EventsPage() {
   return <div className="page-wrap inner-page">
     <PageHeading kicker="The moments we’ll remember" title={<>The celebrations<br/><em>at a glance.</em></>} subtitle="Two days together at Grape County. We’ll add more details as they’re confirmed."/>
+    <CountdownAndUpdates />
     <div className="schedule-intro"><span>✳</span><p>All times are local to Nashik, India · 2—3 February 2027</p><span>✳</span></div>
     <div className="timeline">
       {events.map((event, index) => <article className="schedule-card" key={event.name}>

@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 const tabs = [
   ["Our Story", "/"],
   ["Events Schedule", "/events"],
+  ["Pledges", "/chat"],
   ["What to Wear", "/what-to-wear"],
-  ["Resort & Facilities", "/resort"],
-  ["Local Recommendations", "/nashik"],
+  ["Guest Guide", "/nashik"],
   ["RSVP", "/rsvp"],
 ] as const;
 

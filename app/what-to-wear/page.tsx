@@ -1,55 +1,77 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { siteAsset } from "@/lib/site-path";
 
 export const metadata: Metadata = { title: "What to Wear | Nikhil & Shreya" };
 
 const looks = [
   {
-    number: "01", event: "Haldi", context: "A bright, outdoor celebration",
-    copy: "A sunny palette of turmeric, marigold and soft butter yellow. Light, festive Indian silhouettes are lovely for the lawn.",
-    colors: ["#d69b21", "#edc24b", "#f2d875", "#f5e8b8"],
-    outfits: ["Yellow kurta with ivory trousers", "Embroidered yellow sherwani", "Yellow lehenga", "Yellow embroidered suit"],
+    number: "01", event: "Haldi", context: "A bright outdoor celebration with fun and games",
+    palette: ["#E6B41E", "#F3D263", "#F5E6A5", "#C99525"],
+    copy: "Festive Indian attire is lovely for this outdoor morning celebration. If you’d like a colour cue, shades of yellow feel especially at home at a Haldi. Lightweight fabrics are a comfortable choice for the lawn.",
+    outfits: [
+      { name: "Kurta with Trousers", group: "men", index: 0 },
+      { name: "Sherwani", group: "men", index: 1 },
+      { name: "Lehenga", group: "women", index: 2 },
+      { name: "Embroidered Suit", group: "women", index: 3 },
+    ],
   },
   {
     number: "02", event: "Sangeet", context: "An evening of music and sparkle",
-    copy: "Champagne, dusty rose, wine, forest green and deep blue set the mood. Embroidery and a little shimmer are welcome.",
-    colors: ["#d8c9b6", "#b77c83", "#6e2438", "#30483d", "#183848"],
-    outfits: ["Black embroidered sherwani", "Burgundy embroidered lehenga", "Forest green kurta set", "Champagne embellished saree"],
+    palette: ["#D7C5AE", "#A96F70", "#762F43", "#67755F", "#203C45"],
+    copy: "A dressy Indian or Indo-western outfit is perfect for an evening of music and dancing. A little shimmer or festive detailing is always welcome.",
+    outfits: [
+      { name: "Indo-Western Set", group: "men", index: 0 },
+      { name: "Lehenga", group: "women", index: 1 },
+      { name: "Kurta Set", group: "men", index: 2 },
+      { name: "Saree", group: "women", index: 3 },
+    ],
   },
   {
-    number: "03", event: "Wedding", context: "Traditional Maharashtrian attire",
-    copy: "A joyful traditional dress code with room for regional detail and rich colour. Choose something comfortable for the ceremony and lawn.",
-    colors: ["#eee2c7", "#819078", "#b82f58", "#e77f25", "#243b56"],
-    outfits: ["Ivory sherwani with sage stole", "Rani pink traditional saree", "Marigold embroidered lehenga", "Navy embroidered sherwani"],
+    number: "03", event: "Wedding", context: "A morning of ceremonies and rituals",
+    palette: ["#EEE4D1", "#9BA88A", "#C83E68", "#E77B32", "#183D60"],
+    copy: "Traditional Maharashtrian attire for the ceremony. Choose something comfortable for the mandap and lawn.",
+    outfits: [
+      { name: "Kurta Set with Stole", group: "men", index: 0 },
+      { name: "Traditional Saree", group: "women", index: 1 },
+      { name: "Lehenga", group: "women", index: 2 },
+      { name: "Sherwani", group: "men", index: 3 },
+    ],
   },
   {
-    number: "04", event: "Family dinner", context: "7:30 pm · The Deck",
-    copy: "A relaxed, polished look for dinner together. Soft neutrals, blush and deep blue make a lovely evening palette.",
-    colors: ["#dfd0b5", "#c89891", "#283b58", "#102437"],
-    outfits: ["Cream tailored suit", "Dusty rose evening gown", "Midnight blue draped gown", "Navy shirt with tailored trousers"],
+    number: "04", event: "Family dinner", context: "An evening to celebrate the newlyweds",
+    palette: ["#E6D9C1", "#D79A9D", "#1E3049", "#B88C59"],
+    copy: "An elevated casual look for dinner together. Keep it relaxed, polished and comfortable for an evening outdoors.",
+    outfits: [
+      { name: "Tailored Suit", group: "men", index: 0 },
+      { name: "Evening Gown", group: "women", index: 1 },
+      { name: "Embellished Saree", group: "women", index: 2 },
+      { name: "Smart Casuals", group: "men", index: 3 },
+    ],
   },
 ];
 
 export default function WhatToWearPage() {
   return <div className="page-wrap inner-page attire-page lookbook-page">
     <div className="lookbook-header"><div><p className="lookbook-kicker">What to wear</p><h1>Indian wedding outfit inspirations for our guests</h1></div><p className="lookbook-meta">Nikhil & Shreya<br/>February 2027 · Nashik</p></div>
-    <p className="lookbook-intro">A few ideas for each celebration. These are here to inspire you—please wear what feels comfortable and like you.</p>
+    <p className="lookbook-intro">If you know us, you know we're just happy that you are coming. Wear whatever feels like you. And if you love a good excuse to plan an outfit, we've put together a little inspiration below.</p>
     <div className="lookbook-sections">
       {looks.map((look) => <article className="lookbook-row" key={look.number}>
         <div className="lookbook-details">
           <div className="lookbook-event"><span>{look.number}</span><div><p>{look.context}</p><h2>{look.event}</h2></div></div>
-          <div className="lookbook-swatches" aria-label={`Suggested colors for ${look.event}`}>{look.colors.map((color) => <i style={{ backgroundColor: color }} key={color}/>)}</div>
+          <div className="lookbook-swatches" role="img" aria-label={`${look.event} outfit palette`}>{look.palette.map((color) => <i key={color} style={{ backgroundColor: color }} />)}</div>
           <p className="lookbook-copy">{look.copy}</p>
         </div>
-        <div className="outfit-grid">
-          {look.outfits.map((outfit, index) => <figure className="outfit-card" key={outfit}>
-            <div className="outfit-photo"><Image src={`/images/${["haldi", "sangeet", "wedding", "dinner"][Number(look.number) - 1]}-look-${index + 1}.webp`} alt={`${look.event} inspiration: ${outfit}`} fill sizes="(max-width: 650px) 44vw, (max-width: 1000px) 22vw, 17vw" /></div>
-            <figcaption>{outfit}</figcaption>
+        <div className="outfit-grid" aria-label={`${look.event} outfit inspiration`}>
+          {(["men", "women"] as const).flatMap((group) => look.outfits.filter((outfit) => outfit.group === group)).map((outfit) => <figure className="outfit-card" key={outfit.name}>
+            <div className="outfit-photo"><Image src={siteAsset(look.number === "03" && outfit.index === 0 ? "/images/wedding-look-1-kurta.jpg" : look.number === "04" && outfit.index === 2 ? "/images/dinner-look-3-saree.jpg" : `/images/${["haldi", "sangeet", "wedding", "dinner"][Number(look.number) - 1]}-look-${outfit.index + 1}.webp`)} alt={`${look.event} inspiration: ${outfit.name}`} fill sizes="(max-width: 650px) 44vw, (max-width: 1000px) 22vw, 17vw" /></div>
+            <figcaption>{outfit.name}</figcaption>
           </figure>)}
         </div>
       </article>)}
     </div>
-    <p className="lookbook-footer">Outdoor celebrations call for comfortable footwear and a light layer after sunset. <a href="/events">See the schedule <ArrowUpRight size={16}/></a></p>
+    <p className="lookbook-footer">Outdoor celebrations call for comfortable footwear and a light layer after sunset. <Link href="/events">See the schedule <ArrowUpRight size={16}/></Link></p>
   </div>;
 }

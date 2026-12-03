@@ -1,29 +1,40 @@
 # Nikhil & Shreya Wedding Site
 
-Next.js 16, React, TypeScript, and Tailwind CSS. Each item in the top tab bar is a separate route; the header and footer are shared by the root layout.
+Next.js 16, React, TypeScript, and Tailwind CSS. Each tab is a separate page, with Supabase powering guest RSVPs, live updates, and the Pledges board.
 
 ## Pages
 
 - `/` — Our Story
-- `/events` — Events Schedule
-- `/what-to-wear` — Celebration-by-celebration attire guide
-- `/resort` — Grape County and celebration spaces
-- `/nashik` — Local recommendations
-- `/rsvp` — Guest response form
+- `/events/` — Events Schedule, countdown, guest updates, and resort map
+- `/chat/` — Pledges and guest chat
+- `/what-to-wear/` — Celebration-by-celebration attire guide
+- `/nashik/` — Guest Guide, resort facilities, and local recommendations
+- `/rsvp/` — Guest response form
+- `/admin/` — Private organiser dashboard
 
-## RSVP database setup
+## Local development
 
-1. Create a Supabase project.
-2. In the Supabase SQL Editor, run [`supabase/migrations/202611230001_create_rsvps.sql`](supabase/migrations/202611230001_create_rsvps.sql).
-3. Copy `.env.example` to `.env.local` and set the project URL and publishable key from Supabase **Project Settings → API**.
-4. Run `npm install` and `npm run dev`.
+1. Copy `.env.example` to `.env.local` and set the Supabase project URL and publishable key.
+2. Run `npm install`, then `npm run dev`.
+3. Open `http://localhost:3000`.
 
-The browser uses only the publishable key. The migration grants anonymous users `INSERT` on the `rsvps` table and enables row-level security; it grants no public read, update, or delete access. Each submission stores the contact name, WhatsApp number, attendance choice, and all guest names. Review responses in the Supabase Dashboard until an authenticated admin view is added.
+The browser uses only Supabase's publishable key. Never put the Supabase service-role key in the website, GitHub Actions, or `.env` values prefixed with `NEXT_PUBLIC_`.
 
-RSVPs store a contact name, WhatsApp number, attendance choice, and guest names. Without `.env.local` and the migration, the site still renders, but RSVP submissions are not stored and the form reports that setup is pending. There is no Supabase project connected to this workspace yet.
+## GitHub Pages hosting
 
-## Next steps
+The site builds as a static export in `out/`. The included GitHub Actions workflow publishes the site at a free address such as `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/` after each push to `main` or `master`.
 
-- Confirm the event schedule, RSVP deadline, resort guest facilities, and travel details.
-- Add a private authenticated admin dashboard before exposing RSVP data to site users.
-- Add invitation-code or other guest verification and rate limiting before opening the form widely.
+1. Upload all project files to your GitHub repository. Include `.github/workflows/deploy-github-pages.yml`; leave out `node_modules`, `.next`, `out`, `.env.local`, and service-role keys.
+2. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+3. Open **Settings → Secrets and variables → Actions**. Add a repository variable named `NEXT_PUBLIC_SUPABASE_URL` with the Supabase Project URL, and a repository secret named `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with the publishable/anon key.
+4. In Supabase **SQL Editor**, paste and run `supabase/migrations/202612040001_admin_access.sql`. It grants private dashboard access only to the verified Supabase Auth account `mgyanchandani@gmail.com`.
+5. In Supabase, open **Authentication → URL Configuration** and add the published site address plus `/admin/` to **Redirect URLs**, for example `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/admin/`.
+6. Push or upload the files. Watch **Actions → Build and deploy wedding website**. When it succeeds, the public URL is shown under **Settings → Pages** and in the workflow deployment environment.
+
+GitHub Pages cannot run Next.js server routes or API handlers. This site uses static pages and talks directly to Supabase. The GitHub repository must be public to use GitHub Pages on a free personal plan.
+
+## Admin dashboard
+
+Open the public URL followed by `admin/`. Enter `mgyanchandani@gmail.com`; Supabase emails a one-time sign-in link. The dashboard can review and export RSVP submissions, remove guest posts, and publish or remove live celebration updates. The email check in the page improves the sign-in experience; Supabase row-level security enforces access to the data.
+
+The existing RSVP migration allows anonymous submissions but no public reads. Guest chat is readable and writable by visitors with the link, so guests should not post private information. Keep the RLS policies enabled.
