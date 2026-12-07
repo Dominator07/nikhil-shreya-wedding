@@ -6,7 +6,7 @@ import { Download, LoaderCircle, LogOut, Send, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const ADMIN_EMAIL = "mgyanchandani@gmail.com";
-type RSVP = { id: string; contact_name: string; whatsapp_number: string; attending: boolean; guest_names: string[]; created_at: string };
+type RSVP = { id: string; display_name: string; rsvp_whatsapp_number: string | null; rsvp_attending: boolean | null; rsvp_guest_names: string[]; rsvp_submitted_at: string | null };
 type Post = { id: string; display_name: string; relationship: string; message: string; message_kind: string; created_at: string };
 type Update = { id: string; message: string; created_at: string };
 
@@ -39,7 +39,7 @@ export function AdminDashboard() {
     setBusy(true);
     setMessage("");
     const [rsvpResult, postResult, updateResult] = await Promise.all([
-      supabase.from("rsvps").select("id, contact_name, whatsapp_number, attending, guest_names, created_at").order("created_at", { ascending: false }),
+      supabase.from("guest_list").select("id, display_name, rsvp_whatsapp_number, rsvp_attending, rsvp_guest_names, rsvp_submitted_at").order("display_name", { ascending: true }),
       supabase.from("chat_messages").select("id, display_name, relationship, message, message_kind, created_at").order("created_at", { ascending: false }).limit(200),
       supabase.from("live_updates").select("id, message, created_at").order("created_at", { ascending: false }),
     ]);
@@ -103,7 +103,7 @@ export function AdminDashboard() {
   }
 
   function downloadCsv() {
-    const rows = [["Submitted", "Contact name", "WhatsApp", "Attending", "Guest names"], ...rsvps.map((r) => [localTime(r.created_at), r.contact_name, r.whatsapp_number, r.attending ? "Yes" : "No", r.guest_names.join("; ")])];
+    const rows = [["Guest", "WhatsApp", "Attending", "Guest names", "Submitted"], ...rsvps.map((r) => [r.display_name, r.rsvp_whatsapp_number ?? "", r.rsvp_attending === null ? "No reply" : r.rsvp_attending ? "Yes" : "No", r.rsvp_guest_names.join("; "), r.rsvp_submitted_at ? localTime(r.rsvp_submitted_at) : ""])];
     const csv = rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a"); link.href = url; link.download = "nikhil-shreya-rsvps.csv"; link.click(); URL.revokeObjectURL(url);
@@ -123,8 +123,8 @@ export function AdminDashboard() {
     <div className="admin-toolbar"><p>Signed in as <strong>{session.user.email}</strong></p><button className="admin-secondary" onClick={signOut}><LogOut size={15}/> Sign out</button></div>
     {message && <p className="admin-status" role="status">{message}</p>}
     {accessDenied ? <section className="admin-card"><h2>Admin access isn’t enabled yet</h2><p className="admin-muted">The login worked, but Supabase blocked the admin queries. Run the latest SQL migration in your project, then refresh this page.</p></section> : <>
-      <section className="admin-card"><div className="admin-section-heading"><div><p className="eyebrow">Guest responses</p><h2>RSVPs <small>{rsvps.length} submissions · {rsvps.filter((r) => r.attending).length} attending</small></h2></div><button className="admin-secondary" onClick={downloadCsv} disabled={!rsvps.length}><Download size={15}/> Download CSV</button></div>
-        {busy && !rsvps.length ? <p className="admin-muted">Loading responses…</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Contact</th><th>WhatsApp</th><th>Attending</th><th>Guests</th><th>Submitted</th></tr></thead><tbody>{rsvps.map((rsvp) => <tr key={rsvp.id}><td>{rsvp.contact_name}</td><td><a href={`https://wa.me/${rsvp.whatsapp_number.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">{rsvp.whatsapp_number}</a></td><td>{rsvp.attending ? "Yes" : "No"}</td><td>{rsvp.guest_names.length ? rsvp.guest_names.join(", ") : "—"}</td><td>{localTime(rsvp.created_at)}</td></tr>)}</tbody></table>{!rsvps.length && <p className="admin-muted">No RSVP submissions yet.</p>}</div>}
+      <section className="admin-card"><div className="admin-section-heading"><div><p className="eyebrow">Guest responses</p><h2>Guest list & RSVPs <small>{rsvps.filter((r) => r.rsvp_attending !== null).length} replies · {rsvps.filter((r) => r.rsvp_attending === true).length} attending · {rsvps.filter((r) => r.rsvp_attending === null).length} awaiting</small></h2></div><button className="admin-secondary" onClick={downloadCsv} disabled={!rsvps.length}><Download size={15}/> Download CSV</button></div>
+        {busy && !rsvps.length ? <p className="admin-muted">Loading guest list…</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Guest</th><th>WhatsApp</th><th>Attending</th><th>Guests</th><th>Submitted</th></tr></thead><tbody>{rsvps.map((rsvp) => <tr key={rsvp.id}><td>{rsvp.display_name}</td><td>{rsvp.rsvp_whatsapp_number ? <a href={`https://wa.me/${rsvp.rsvp_whatsapp_number.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">{rsvp.rsvp_whatsapp_number}</a> : "—"}</td><td>{rsvp.rsvp_attending === null ? "Awaiting reply" : rsvp.rsvp_attending ? "Yes" : "No"}</td><td>{rsvp.rsvp_guest_names.length ? rsvp.rsvp_guest_names.join(", ") : "—"}</td><td>{rsvp.rsvp_submitted_at ? localTime(rsvp.rsvp_submitted_at) : "—"}</td></tr>)}</tbody></table>{!rsvps.length && <p className="admin-muted">The guest list is empty.</p>}</div>}
       </section>
       <section className="admin-card"><div className="admin-section-heading"><div><p className="eyebrow">For guests on the day</p><h2>Live updates</h2></div></div><form className="admin-update-form" onSubmit={publishUpdate}><textarea value={updateDraft} onChange={(e) => setUpdateDraft(e.target.value)} maxLength={2000} placeholder="Share a timing change or useful note…" required/><button className="admin-button" type="submit" disabled={busy || updateDraft.trim().length < 2}><Send size={16}/> Publish update</button></form><div className="admin-list">{updates.map((item) => <article className="admin-list-row" key={item.id}><div><time>{localTime(item.created_at)}</time><p>{item.message}</p></div><button className="admin-icon-button" aria-label="Delete update" onClick={() => void deleteRow("live_updates", item.id)}><Trash2 size={16}/></button></article>)}{!updates.length && <p className="admin-muted">No live updates have been posted.</p>}</div></section>
       <section className="admin-card"><div className="admin-section-heading"><div><p className="eyebrow">Guest conversation</p><h2>Pledges & chat <small>{posts.length} recent posts</small></h2></div></div><div className="admin-list">{posts.map((post) => <article className="admin-list-row" key={post.id}><div><strong>{post.display_name}</strong><span className="admin-post-meta">{post.relationship} · {post.message_kind} · {localTime(post.created_at)}</span><p>{post.message}</p></div><button className="admin-icon-button" aria-label={`Delete post by ${post.display_name}`} onClick={() => void deleteRow("chat_messages", post.id)}><Trash2 size={16}/></button></article>)}{!posts.length && <p className="admin-muted">No guest posts yet.</p>}</div></section>
