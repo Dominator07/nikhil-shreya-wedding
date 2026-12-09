@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { siteAsset } from "@/lib/site-path";
-import { ArrowUpRight, Compass, Grape, Landmark } from "lucide-react";
+import { ArrowUpRight, Compass, Grape, Landmark, Navigation } from "lucide-react";
 import { PageHeading } from "@/components/page-heading";
+import { GuestAccommodation } from "@/components/guest-accommodation";
+import { GuestAmenities } from "@/components/guest-amenities";
+import { ResortMap } from "@/components/resort-map";
 
-export const metadata: Metadata = { title: "Guest Guide | Nikhil & Shreya" };
+export const metadata: Metadata = { title: "Guest Guide | Shreya & Nikhil" };
 
 const resortHighlights = [
   {
@@ -36,7 +38,12 @@ const places = [
 
 export default function NashikPage() {
   return <div className="page-wrap inner-page nashik-page combined-local-page">
-    <PageHeading kicker="A little time together in Nashik" title={<>Our wedding home<br/><em>and beyond.</em></>} subtitle="First, a glimpse of Grape County, where we’ll celebrate. Then, a few ideas for exploring nearby."/>
+    <GuestAccommodation />
+    <GuestAmenities />
+    <PageHeading kicker="A little time together in Nashik" title={<>Where we’ll celebrate<br/><em>and beyond.</em></>} subtitle="First, a glimpse of Grape County, where we’ll celebrate. Then, a few ideas for exploring nearby."/>
+    <a className="guest-guide-navigation" href="https://www.google.com/maps/search/?api=1&query=Grape%20County%20Resort%20Nashik" target="_blank" rel="noreferrer"><span className="guest-guide-navigation-icon"><Navigation size={19}/></span><span><strong>Driving to Grape County?</strong><small>Open directions in Google Maps and plan your route.</small></span><ArrowUpRight size={17}/></a>
+
+    <div className="guest-guide-map"><ResortMap includeGuestStay /></div>
 
     <section className="resort-overview" id="the-resort" aria-labelledby="resort-overview-title">
       <header className="resort-overview-heading">
@@ -48,7 +55,7 @@ export default function NashikPage() {
         <div className="resort-highlight-copy"><h3>{highlight.name}</h3><p>{highlight.detail}</p><span>Explore at Grape County <ArrowUpRight size={14}/></span></div>
       </a>)}</div>
       <div className="resort-extras">
-        <article className="resort-extra-card"><p className="eyebrow">Where we’ll gather</p><h3>Our celebration spaces</h3><ul><li>Forest Tent Lawn <span>Haldi</span></li><li>Amphitheatre <span>Sangeet</span></li><li>Turf Lawn <span>Wedding</span></li><li>The Deck · Copper Leaf Restaurant <span>Party night</span></li></ul><Link href="/events#resort-map-title">See them on the resort map <ArrowUpRight size={14}/></Link></article>
+        <article className="resort-extra-card"><p className="eyebrow">Where we’ll gather</p><h3>Our celebration spaces</h3><ul><li>Forest Tent Lawn <span>Haldi</span></li><li>Amphitheatre <span>Sangeet</span></li><li>Turf Lawn <span>Wedding</span></li><li>The Deck <span>Celebratory Dinner</span></li></ul><a href="#resort-map-title">See them on the resort map <ArrowUpRight size={14}/></a></article>
         <article className="resort-extra-card"><p className="eyebrow">In between the festivities</p><h3>Make yourself at home</h3><p>Grape County also features dining at The Deck and Windmill Café, Earth Spa, and a range of outdoor activities. Ask the resort directly about access, timings and availability during your stay.</p><div className="resort-extra-links"><a href="https://grapecounty.in/experiences/" target="_blank" rel="noreferrer">Explore experiences <ArrowUpRight size={14}/></a><a href="https://grapecounty.in/" target="_blank" rel="noreferrer">Resort website <ArrowUpRight size={14}/></a></div></article>
       </div>
       <p className="resort-overview-foot">Experiences, timings and availability can change. Please confirm directly with the resort before making plans.</p>
@@ -59,7 +66,7 @@ export default function NashikPage() {
       <div className="recommendation-grid">{places.map(({icon: Icon, ...place}, index) => <article className="recommendation" key={place.name}><div className="recommendation-number">0{index + 1}</div><Icon className="recommendation-icon" size={25}/><p className="eyebrow">{place.tag}</p><h2>{place.name}</h2><p>{place.text}</p><a href={place.link} target="_blank" rel="noreferrer">{place.action} <ArrowUpRight size={14}/></a></article>)}</div>
     </section>
 
-    <section className="packing-panel" aria-labelledby="packing-title"><div className="packing-visual"><Image src={siteAsset("/images/packing-inspiration.png")} alt="Nashik resort landscape from the supplied packing inspiration image" fill sizes="(max-width: 650px) 92vw, 36vw" style={{ objectPosition: "50% 93%" }}/><span>THE NASHIK COUNTRYSIDE</span></div><div className="packing-copy"><p className="eyebrow">A small packing note</p><h2 id="packing-title">Days in the sun,<br/><em>evenings outdoors.</em></h2><p className="packing-range">15°—30°C <small>planning range shown in your invitation artwork</small></p><div className="packing-tip"><span>01</span><p><strong>For the day</strong>Pack sunglasses and light, breathable clothes for the open-air celebrations.</p></div><div className="packing-tip"><span>02</span><p><strong>After sunset</strong>Bring a light jacket or shawl. The evening can feel cooler outdoors.</p></div><div className="packing-tip"><span>03</span><p><strong>For the grounds</strong>Choose comfortable footwear for lawns and countryside paths—and clothes you can celebrate in.</p></div><p className="packing-footnote">The 15°—30°C range is an early planning estimate from the supplied artwork. Check the forecast closer to travel.</p></div></section>
-    <div className="recommendation-note"><span>✳</span><p>Please check timings and travel arrangements before setting out. We’ll add wedding-weekend transport details here as soon as they’re confirmed.</p></div>
+    <section className="packing-panel" aria-labelledby="packing-title"><div className="packing-visual"><Image src={siteAsset("/images/packing-inspiration.png")} alt="The Grape County resort landscape in Nashik" fill sizes="(max-width: 650px) 92vw, 36vw" style={{ objectPosition: "50% 93%" }}/><span>THE NASHIK COUNTRYSIDE</span></div><div className="packing-copy"><p className="eyebrow">A small packing note</p><h2 id="packing-title">Days in the sun,<br/><em>evenings outdoors.</em></h2><p className="packing-range">15°—30°C <small>Bring a light layer for evenings outdoors.</small></p><div className="packing-tip"><span>01</span><p><strong>For the day</strong>Pack sunglasses and light, breathable clothes for the open-air celebrations.</p></div><div className="packing-tip"><span>02</span><p><strong>After sunset</strong>Bring a light jacket or shawl. The evening can feel cooler outdoors.</p></div><div className="packing-tip"><span>03</span><p><strong>For the grounds</strong>Choose comfortable footwear for lawns and countryside paths—and clothes you can celebrate in.</p></div><p className="packing-footnote">Please check the local forecast before you travel.</p></div></section>
+    <div className="recommendation-note"><span>✳</span><p>For any changes to timings during the celebrations, please check Updates.</p></div>
   </div>;
 }
