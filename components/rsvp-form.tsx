@@ -5,7 +5,7 @@ import { ArrowRight, Check, LoaderCircle, PencilLine } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { readVerifiedGuest, type VerifiedGuest } from "@/lib/guest-session";
 
-type SavedRsvp = { whatsapp_number: string; attending: boolean; guest_names: string[]; submitted_at: string };
+type SavedRsvp = { whatsapp_number: string | null; attending: boolean | null; guest_names: string[]; submitted_at: string | null };
 
 export function RsvpForm() {
   const [guest, setGuest] = useState<VerifiedGuest | null>(null);
@@ -31,12 +31,14 @@ export function RsvpForm() {
     }).then(({ data, error }) => {
       if (!active) return;
       const response = !error && Array.isArray(data) ? data[0] as SavedRsvp | undefined : undefined;
-      if (response) {
-        setSavedRsvp(response);
-        setWhatsapp(response.whatsapp_number);
+      if (response?.submitted_at && response.attending !== null) {
+        setSavedRsvp({ ...response, whatsapp_number: response.whatsapp_number ?? "", attending: response.attending });
+        setWhatsapp(response.whatsapp_number ?? "");
         setAttending(response.attending);
         setGuestNames(response.attending ? response.guest_names.filter((name) => name.toLocaleLowerCase() !== activeGuest.display_name.toLocaleLowerCase()).join("\n") : "");
         setEditing(false);
+      } else if (response?.whatsapp_number) {
+        setWhatsapp(response.whatsapp_number);
       } else if (error) {
         setStatus({ kind: "setup", message: "We couldn’t load a previous reply. You can still send or update it below." });
       }
@@ -55,7 +57,7 @@ export function RsvpForm() {
     }
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setStatus({ kind: "setup", message: "The RSVP book is being set up. Please check back soon." });
+      setStatus({ kind: "setup", message: "We couldn’t connect to the RSVP service just now. Please try again shortly." });
       return;
     }
     const others = guestNames.split("\n").map((name) => name.trim()).filter(Boolean);
@@ -92,13 +94,13 @@ export function RsvpForm() {
       <button type="button" onClick={() => { setEditing(true); setStatus(null); }}><PencilLine size={15}/> Edit RSVP</button>
     </section> : null}
     {(!loading && (!savedRsvp || editing)) && <form className="rsvp-form" onSubmit={submit}>
-      <label className="field"><span>WhatsApp number</span><input name="whatsapp_number" type="tel" inputMode="tel" autoComplete="tel" required minLength={8} maxLength={24} pattern="\+?[0-9][0-9 ()-]{6,20}[0-9]" placeholder="+91 98765 43210" title="Include your country code so we can reach you on WhatsApp" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)}/></label>
+      <label className="field"><span>WhatsApp number</span><input className="rsvp-whatsapp-input" name="whatsapp_number" type="tel" inputMode="tel" autoComplete="tel" autoCapitalize="off" required minLength={8} maxLength={24} pattern="\+?[0-9][0-9 ()-]{6,20}[0-9]" placeholder="Enter your WhatsApp number" title="Include your country code so we can reach you on WhatsApp" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)}/></label>
       <fieldset className="attendance-field"><legend>Will you be joining us?</legend><div className="attendance-options"><label><input type="radio" name="attending" value="yes" checked={attending} onChange={() => setAttending(true)}/><span>Joyfully accepts</span></label><label><input type="radio" name="attending" value="no" checked={!attending} onChange={() => setAttending(false)}/><span>Regretfully declines</span></label></div></fieldset>
-      {attending && <label className="field"><span>Others attending with you <small>(one per line)</small></span><textarea name="guest_names" rows={3} maxLength={1000} placeholder="Add family members or guests included in your invitation" value={guestNames} onChange={(event) => setGuestNames(event.target.value)}/></label>}
-      <button className="submit-rsvp" type="submit" disabled={sending || !guest}>{sending ? <>Saving your reply <LoaderCircle className="spin" size={16}/></> : <>{savedRsvp ? "Update RSVP" : "Send our reply"} <ArrowRight size={16}/></>}</button>
+      {attending && <label className="field"><span>Others joining who may have missed their invitation</span><textarea name="guest_names" rows={3} maxLength={1000} placeholder="Names of additional guests" value={guestNames} onChange={(event) => setGuestNames(event.target.value)}/><small className="field-hint">Please press Enter after each name to add another guest. Include only someone who plans to attend and may not have received their own invitation.</small></label>}
+      <button className="submit-rsvp" type="submit" disabled={sending || !guest}>{sending ? <>Saving your reply <LoaderCircle className="spin" size={16}/></> : <>{savedRsvp ? "Update RSVP" : "Send my reply"} <ArrowRight size={16}/></>}</button>
       {status && <p className={`form-status ${status.kind}`} role="status">{status.kind === "success" && <Check size={16}/>} {status.message}</p>}
     </form>}
     {status?.kind === "success" && savedRsvp && !editing && <p className="form-status success" role="status"><Check size={16}/> {status.message}</p>}
-    <p className="privacy-note">Please reply whenever it’s convenient. If family members submit their own replies as well, that’s completely fine—we’ll reconcile any duplicates against the final guest list. We’ll use your WhatsApp number for wedding updates.</p>
+    <p className="privacy-note">We’ll use your WhatsApp number for wedding updates.</p>
   </div>;
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AdminDashboard } from "@/components/admin-dashboard";
 
-export const metadata: Metadata = { title: "Admin | Nikhil & Shreya", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Admin | Shreya & Nikhil", robots: { index: false, follow: false } };
 
 export default function AdminPage() {
   return <div className="page-wrap inner-page admin-page">
