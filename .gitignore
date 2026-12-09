@@ -4,5 +4,7 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 .vercel/
+.DS_Store
+AGENTS.md
 .env*
 !.env.example
