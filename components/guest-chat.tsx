@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, LoaderCircle, MessageCircle, Search, Send, Users } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { readVerifiedGuest } from "@/lib/guest-session";
 
 const NAME_KEY = "nikhil-shreya-chat-display-name";
 const RELATIONSHIP_KEY = "nikhil-shreya-chat-relationship";
@@ -12,7 +13,7 @@ const EVENTS = [
   "Haldi",
   "Sangeet",
   "Wedding ceremony, lunch & reception",
-  "Party night",
+  "Celebratory Dinner",
 ] as const;
 
 type EventName = typeof EVENTS[number];
@@ -48,7 +49,6 @@ function timeLabel(value: string) {
 
 export function GuestChat() {
   const [displayName, setDisplayName] = useState("");
-  const [nameDraft, setNameDraft] = useState("");
   const [relationship, setRelationship] = useState("");
   const [relationshipDraft, setRelationshipDraft] = useState("");
   const [team, setTeam] = useState<Team>("Team Bride");
@@ -67,17 +67,16 @@ export function GuestChat() {
   const composerRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    const savedName = window.localStorage.getItem(NAME_KEY) ?? "";
+    const savedName = readVerifiedGuest()?.display_name ?? "";
     const savedRelationship = window.localStorage.getItem(RELATIONSHIP_KEY) ?? "";
     const savedTeam = window.localStorage.getItem(TEAM_KEY);
     const legacyTeam = savedRelationship === "Team Bride" || savedRelationship === "Team Groom" ? savedRelationship : "";
     setDisplayName(savedName);
-    setNameDraft(savedName);
     setTeam((savedTeam || legacyTeam || "Team Bride") as Team);
     const savedDescription = savedRelationship.includes(" · ") ? savedRelationship.split(" · ").slice(1).join(" · ") : legacyTeam ? "" : savedRelationship;
     setRelationshipDraft(savedDescription);
     setRelationship(savedRelationship);
-    if (savedName && !savedDescription) setEditingName(true);
+    if (savedName && !savedRelationship && !savedTeam) setEditingName(true);
     setNameReady(true);
   }, []);
 
@@ -85,7 +84,7 @@ export function GuestChat() {
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
       setLoading(false);
-      setStatus("The guest chat is waiting for its Supabase connection. Messages aren’t enabled yet.");
+      setStatus("Guest chat is unavailable just now. Please try again shortly.");
       return;
     }
 
@@ -140,22 +139,21 @@ export function GuestChat() {
 
   function saveName(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const cleanedName = nameDraft.trim().replace(/\s+/g, " ");
-    if (cleanedName.length < 2) {
-      setStatus("Please enter your full name so everyone can recognise you.");
+    const cleanedName = readVerifiedGuest()?.display_name ?? "";
+    if (!cleanedName) {
+      setStatus("Please verify your invitation before joining the chat.");
       return;
     }
     const cleanedDescription = relationshipDraft.trim().replace(/\s+/g, " ");
-    if (cleanedDescription.length < 2 || cleanedDescription.length > 100) {
-      setStatus("Add a short, creative description of how you know Nikhil or Shreya.");
+    if (cleanedDescription.length > 100) {
+      setStatus("Keep your connection description under 100 characters.");
       return;
     }
-    const cleanedRelationship = `${team} · ${cleanedDescription}`;
+    const cleanedRelationship = cleanedDescription ? `${team} · ${cleanedDescription}` : team;
     window.localStorage.setItem(NAME_KEY, cleanedName);
     window.localStorage.setItem(RELATIONSHIP_KEY, cleanedRelationship);
     window.localStorage.setItem(TEAM_KEY, team);
     setDisplayName(cleanedName);
-    setNameDraft(cleanedName);
     setRelationship(cleanedRelationship);
     setEditingName(false);
     setStatus("");
@@ -165,8 +163,7 @@ export function GuestChat() {
     event.preventDefault();
     const cleanedMessage = draft.trim();
     if (!displayName) {
-      setEditingName(true);
-      setStatus("Add your full name before sending a message.");
+      setStatus("Please verify your invitation before sending a message.");
       return;
     }
     if (cleanedMessage.length < 2 || cleanedMessage.length > 1000) {
@@ -227,6 +224,7 @@ export function GuestChat() {
           "I pledge to cheer for both sides equally—even during the dance-off.",
           "I pledge to make one new friend before the first celebration is over.",
           "I pledge to give the happy couple ₹1 lakh as a wedding gift (in spirit, of course!).",
+          "I pledge to do more push-ups than anyone else at the wedding—even if I count the warm-up as my personal best.",
         ].map((prompt) => <button type="button" key={prompt} onClick={() => startPledge(prompt)}><span>✳</span>{prompt}<small>Add this pledge</small></button>)}
       </div>
       <p className="pledge-instruction">Tap a promise to make it yours, or write a completely new one in the guest chat below.</p>
@@ -237,11 +235,11 @@ export function GuestChat() {
     </header>
 
     {!displayName || editingName ? <form className="chat-name-form" onSubmit={saveName}>
-      <label htmlFor="chat-display-name">Your full name<input id="chat-display-name" value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} required minLength={2} maxLength={100} autoComplete="name" placeholder="e.g. Ananya Sharma"/></label>
+      <p className="chat-verified-name">Posting as <strong>{displayName || "your verified invitation name"}</strong></p>
       <label htmlFor="chat-team">Your team<select id="chat-team" value={team} onChange={(event) => setTeam(event.target.value as Team)}><option>Team Bride</option><option>Team Groom</option></select></label>
-      <label htmlFor="chat-relationship-custom">Your connection <small>Have fun with it: “Shreya’s college roommate” or “Nikhil’s unofficial dance coach.”</small><input id="chat-relationship-custom" value={relationshipDraft} onChange={(event) => setRelationshipDraft(event.target.value)} maxLength={100} placeholder="e.g. The cousin with the best stories" required/></label>
+      <label htmlFor="chat-relationship-custom">Your connection <small>Optional — describe your connection in your own words.</small><input id="chat-relationship-custom" value={relationshipDraft} onChange={(event) => setRelationshipDraft(event.target.value)} maxLength={100} placeholder="e.g. The cousin with the best stories"/></label>
       <button type="submit">{displayName ? "Save details" : "Join the chat"}<ArrowUpRight size={16}/></button>
-    </form> : <div className="chat-identity"><span>Chatting as <strong>{displayName}</strong><small>{relationship} · Saved on this device</small></span><button type="button" onClick={() => { setNameDraft(displayName); setRelationshipDraft(relationship.includes(" · ") ? relationship.split(" · ").slice(1).join(" · ") : relationship === "Team Bride" || relationship === "Team Groom" ? "" : relationship); setTeam((window.localStorage.getItem(TEAM_KEY) || (relationship.startsWith("Team Groom") ? "Team Groom" : "Team Bride")) as Team); setEditingName(true); }}>Change details</button></div>}
+    </form> : <div className="chat-identity"><span>Chatting as <strong>{displayName}</strong><small>{relationship} · Invitation name saved on this device</small></span><button type="button" onClick={() => { setRelationshipDraft(relationship.includes(" · ") ? relationship.split(" · ").slice(1).join(" · ") : relationship === "Team Bride" || relationship === "Team Groom" ? "" : relationship); setTeam((window.localStorage.getItem(TEAM_KEY) || (relationship.startsWith("Team Groom") ? "Team Groom" : "Team Bride")) as Team); setEditingName(true); }}>Edit chat details</button></div>}
 
     <div className="chat-tools">
       <label className="chat-search"><Search size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a guest or search messages" aria-label="Search guests and messages"/></label>
@@ -252,7 +250,7 @@ export function GuestChat() {
       {!loading && messages.length === 0 && <div className="chat-empty"><MessageCircle size={22}/><strong>Start a conversation.</strong><span>Looking for a practice partner, a familiar face, or company after the celebrations? Say hello and make a plan.</span></div>}
       {!loading && messages.length > 0 && visibleMessages.length === 0 && <div className="chat-empty"><Search size={21}/><span>No messages match that search. Try another name or phrase.</span></div>}
       {visibleMessages.map((message) => <article className={`chat-message ${message.message_kind === "looking_for" ? "looking-for" : ""} ${message.message_kind === "pledge" ? "pledge-message" : ""}`} key={message.id}>
-        <div className="chat-message-top"><strong>{message.display_name}</strong><time dateTime={message.created_at}>{timeLabel(message.created_at)} IST</time></div>
+        <div className="chat-message-top"><strong>{message.display_name}</strong><time dateTime={message.created_at}>{timeLabel(message.created_at)}</time></div>
         <p className="chat-message-relationship">{message.relationship}</p>
         {(message.message_kind !== "chat" || message.event_name !== "All celebrations") && <div className="chat-message-meta">{message.message_kind !== "chat" && <span>{message.message_kind === "looking_for" ? "Looking for" : "Pledge"}</span>}{message.event_name !== "All celebrations" && <span>{message.event_name}</span>}</div>}
         <p>{message.message}</p>
@@ -260,7 +258,7 @@ export function GuestChat() {
     </div>
 
     {displayName && !editingName && <form className="chat-composer" onSubmit={sendMessage}>
-      <label className="chat-message-input"><span className="sr-only">Write a {messageKind === "pledge" ? "pledge" : "message"}</span><textarea id="chat-message-draft" ref={composerRef} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} rows={3} placeholder={messageKind === "pledge" ? "Write your promise for Nikhil and Shreya…" : "Say hello, find your people, or share a plan…"} required/></label>
+      <label className="chat-message-input"><span className="sr-only">Write a {messageKind === "pledge" ? "pledge" : "message"}</span><textarea id="chat-message-draft" ref={composerRef} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} rows={3} placeholder={messageKind === "pledge" ? "Write your promise for Shreya and Nikhil…" : "Say hello, find your people, or share a plan…"} required/></label>
       <div className="chat-send-row"><span>Messages are visible to anyone with this link.</span><button type="submit" disabled={sending || cooldown || !connected}>{sending ? <>Sending <LoaderCircle size={17} className="spin"/></> : cooldown ? <>Sent <ArrowDown size={17}/></> : <>Send message <Send size={16}/></>}</button></div>
     </form>}
 
