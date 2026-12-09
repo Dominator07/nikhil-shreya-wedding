@@ -14,7 +14,7 @@ export function readVerifiedGuest(): VerifiedGuest | null {
     const value = window.localStorage.getItem(VERIFIED_GUEST_KEY);
     if (!value) return null;
     const guest = JSON.parse(value) as Partial<VerifiedGuest>;
-    if (!guest.id || !guest.first_name || !guest.last_name || !guest.display_name) return null;
+    if (!guest.id || !guest.first_name || typeof guest.last_name !== "string" || !guest.display_name) return null;
     return guest as VerifiedGuest;
   } catch {
     return null;
