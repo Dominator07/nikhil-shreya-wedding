@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeading } from "@/components/page-heading";
 import { GuestChat } from "@/components/guest-chat";
 
-export const metadata: Metadata = { title: "Pledges | Nikhil & Shreya" };
+export const metadata: Metadata = { title: "Pledges | Shreya & Nikhil" };
 
 export default function GuestChatPage() {
   return <div className="page-wrap inner-page guest-chat-page">
